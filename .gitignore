@@ -1,0 +1,7 @@
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+
+# private security write-up — stays on this machine
+hackerone-studio-mcp-store-image-report.md

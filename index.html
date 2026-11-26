@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#08060c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="wall">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>the goon wall</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="stage">
+  <div class="aura aura-a"></div>
+  <div class="aura aura-b"></div>
+  <div class="aura aura-c"></div>
+  <div id="wall"></div>
+
+  <div id="empty" class="empty">
+    <div id="menu-bg" class="menu-bg" hidden aria-hidden="true"></div>
+    <div class="empty-inner">
+      <div class="empty-mark">▚</div>
+      <h1>the goon wall</h1>
+      <div id="gate">
+        <p class="gate-note">18+ · adults only. everything stays on this machine — no server, no uploads, no accounts. hydrate between sessions.</p>
+        <button id="gate-enter" class="primary">enter the gooncave</button>
+      </div>
+      <div id="empty-actions" hidden>
+        <button id="empty-add" class="primary">add a source</button>
+        <div class="hint mono">space pause · s panel · f fullscreen · h hide chrome</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="chrome">
+  <div id="statusbar">
+    <span id="st-tiles">0 tiles</span>
+    <span class="sep">/</span>
+    <span id="st-sources">no sources</span>
+    <span class="sep">/</span>
+    <span id="st-seen">0 seen</span>
+    <span id="st-paused" class="paused" hidden>paused</span>
+  </div>
+  <button id="open-panel" class="ghost">panel</button>
+</div>
+
+<div id="scrim"></div>
+
+<aside id="panel" aria-hidden="true">
+  <header class="panel-head">
+    <span class="mono dim">gooncave control</span>
+    <button id="panel-close" class="icon" aria-label="close">✕</button>
+  </header>
+
+  <nav class="ptabs" aria-label="panel sections">
+    <button class="ptab on" data-pane="sources" type="button">sources</button>
+    <button class="ptab" data-pane="wall" type="button">wall</button>
+    <button class="ptab" data-pane="run" type="button">run</button>
+  </nav>
+
+  <section class="pane on" data-pane="sources">
+    <div id="source-list" class="chips"></div>
+    <div class="grid-btns">
+      <button data-add="reddit">reddit</button>
+      <button data-add="twitter">x post</button>
+      <button data-add="redgifs">redgifs</button>
+      <button data-add="direct">url</button>
+      <button data-add="local">folder</button>
+    </div>
+    <p id="hosted-note" class="source-note" hidden>
+      hosted build — x and redgifs need the local server. reddit, urls and folders work here.
+    </p>
+  </section>
+
+  <section class="pane" data-pane="wall">
+    <label class="ctl"><span>columns</span><input id="cols" type="range" min="1" max="6" step="1"><b id="cols-v"></b></label>
+    <label class="ctl"><span>rows</span><input id="rows" type="range" min="1" max="4" step="1"><b id="rows-v"></b></label>
+    <div class="presets" id="presets"></div>
+
+    <label class="ctl"><span>seconds</span><input id="interval" type="range" min="2" max="120" step="1"><b id="interval-v"></b></label>
+    <label class="ctl"><span>video cap</span><input id="vmax" type="range" min="5" max="180" step="5"><b id="vmax-v"></b></label>
+    <label class="ctl"><span>volume</span><input id="volume" type="range" min="0" max="100" step="1"><b id="volume-v"></b></label>
+
+    <div class="seg" id="fit">
+      <button data-fit="cover">fill</button>
+      <button data-fit="contain">fit</button>
+    </div>
+
+    <label class="check"><input type="checkbox" id="hover-sound"> sound on hover</label>
+    <label class="check"><input type="checkbox" id="dim"> dim until hover</label>
+  </section>
+
+  <section class="pane" data-pane="run">
+    <div class="grid-btns">
+      <button id="toggle-play" class="primary">pause</button>
+      <button id="next-all">advance all</button>
+      <button id="clear-sources">clear sources</button>
+      <button id="reset-seen">reset history</button>
+    </div>
+
+    <h2 class="keys-h">keys</h2>
+    <div class="keys mono">
+      <span><kbd>space</kbd> pause / resume</span>
+      <span><kbd>s</kbd> panel</span>
+      <span><kbd>r</kbd> advance all</span>
+      <span><kbd>f</kbd> fullscreen</span>
+      <span><kbd>h</kbd> hide chrome</span>
+      <span><kbd>←</kbd><kbd>→</kbd> tempo</span>
+    </div>
+  </section>
+
+  <footer class="mono dim">local only · nothing uploaded · hydrate</footer>
+</aside>
+
+<div id="modal-host"></div>
+
+<div id="lightbox" hidden>
+  <div id="lb-media"></div>
+  <div id="lb-bar">
+    <span id="lb-title" class="mono"></span>
+    <a id="lb-link" class="mono" target="_blank" rel="noopener noreferrer">source ↗</a>
+    <button id="lb-close" class="icon" aria-label="close">✕</button>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+  // tab nav — independent of the app module; only toggles classes
+  for (const tab of document.querySelectorAll('.ptab')) {
+    tab.addEventListener('click', () => {
+      const pane = tab.dataset.pane;
+      for (const t of document.querySelectorAll('.ptab')) t.classList.toggle('on', t === tab);
+      for (const p of document.querySelectorAll('#panel .pane')) p.classList.toggle('on', p.dataset.pane === pane);
+      document.getElementById('panel').scrollTop = 0;
+    });
+  }
+</script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
